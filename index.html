@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>School Productivity Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 text-gray-800">
+    <!-- Navbar -->
+<nav class="bg-white shadow fixed top-0 left-0 w-full z-50">
+  <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-slate-800">TugasKu</h1>
+    <button id="menuBtn" class="md:hidden text-2xl">☰</button>
+    <ul id="menu" class="hidden md:flex gap-10 font-medium text-slate-700">
+      <li><a href="#todo" class="hover:text-blue-600">To-Do</a></li>
+      <li><a href="#notes" class="hover:text-blue-600">Notes</a></li>
+      <li><a href="#info" class="hover:text-blue-600">Info</a></li>
+    </ul>
+
+  </div>
+</nav>
+ 
+    <!-- Container -->
+    <div class="max-w-4xl mx-auto px-4 pt-24 pb-10">
+      <!-- HERO / HEADER -->
+      <section class="mb-10 text-center">
+        <h2 class="text-3xl font-bold mb-3">Dashboard Produktivitas Sekolah</h2>
+        <p class="text-gray-600">
+          Catat tugas, tulis catatan, dan tetap teratur dalam satu halaman.
+        </p>
+      </section>
+
+      <!-- TO DO LIST -->
+      <section id="todo" class="bg-white p-6 rounded-xl shadow mb-10">
+        <h3 class="text-2xl font-semibold mb-4">To‑Do List</h3>
+
+        <div class="flex gap-2 mb-4">
+          <input
+            id="taskInput"
+            type="text"
+            placeholder="Tulis tugas baru..."
+            class="flex-1 px-3 py-2 border rounded"
+          />
+          <button
+            id="addBtn"
+            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            Tambah
+          </button>
+        </div>
+
+        <ul id="taskList" class="space-y-2"></ul>
+      </section>
+
+      <!-- NOTES SECTION -->
+      <section id="notes" class="bg-white p-6 rounded-xl shadow mb-10">
+        <h3 class="text-2xl font-semibold mb-3">Catatan Cepat</h3>
+        <textarea
+          id="notesArea"
+          class="w-full h-40 p-3 border rounded"
+        ></textarea>
+      </section>
+
+      <!-- INFORMATION -->
+      <section id="info" class="bg-white p-6 rounded-xl shadow">
+        <h3 class="text-2xl font-semibold mb-3">Tentang Situs</h3>
+        <p class="text-gray-600 text-sm">
+          Website ini dibuat sebagai dashboard sederhana untuk membantu pelajar
+          mencatat tugas dan catatan dalam 1 halaman tanpa backend maupun
+          framework.
+        </p>
+      </section>
+    </div>
+
+    <script>
+      // HAMBURGER MENU
+      const btn = document.getElementById("menuBtn");
+      const menu = document.getElementById("menu");
+      btn.addEventListener("click", () => menu.classList.toggle("hidden"));
+
+      // TO-DO LIST (with localStorage)
+      const input = document.getElementById("taskInput");
+      const addBtn = document.getElementById("addBtn");
+      const list = document.getElementById("taskList");
+
+      // Load tasks when page opens
+      window.onload = loadTasks;
+
+      // Add task event
+      addBtn.addEventListener("click", addTask);
+
+      function addTask() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        const task = { text: text };
+
+        addToDOM(task);
+        saveTask(task);
+
+        input.value = "";
+      }
+
+      function addToDOM(task) {
+        const li = document.createElement("li");
+        li.className =
+          "flex justify-between items-center bg-gray-100 p-3 rounded";
+        li.innerHTML = `
+    <span>${task.text}</span>
+    <button class="text-red-600 font-bold delete-btn">✕</button>
+  `;
+
+        li.querySelector(".delete-btn").addEventListener("click", () => {
+          li.remove();
+          deleteTask(task.text);
+        });
+
+        list.appendChild(li);
+      }
+
+      // Save task to localStorage
+      function saveTask(task) {
+        const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.push(task);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+      }
+
+      // Load tasks from localStorage
+      function loadTasks() {
+        const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.forEach((t) => addToDOM(t));
+      }
+
+      // Delete task from localStorage
+      function deleteTask(text) {
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks = tasks.filter((t) => t.text !== text);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+      }
+    </script>
+  </body>
+</html>
